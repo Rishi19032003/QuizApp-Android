@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
+    android:background="@color/white"
     android:layout_height="match_parent"
     tools:context=".ui.QuestionsActivity">
 
@@ -21,6 +22,7 @@
             android:textSize="25sp"
             android:gravity="center"
             android:textStyle="normal"
+            android:textColor="@color/black"
             tools:text="What country does this flag belong to?"/>
 
         <ImageView
@@ -54,6 +56,7 @@
                 tools:text="0/10"
                 android:layout_weight="1"
                 android:textSize="15sp"
+                android:textColor="@color/black"
                 android:layout_marginStart="10dp"
                 android:layout_width="0dp"
                 android:layout_gravity="center"
@@ -78,7 +81,7 @@
                 android:padding="12dp"
                 android:layout_marginBottom="10dp"
                 android:background="@drawable/option_border"
-                android:textColor="@android:color/darker_gray"
+                android:textColor="@color/black"
                 android:textSize="25sp"
                 android:minHeight="50dp"
                 tools:text="Option 1"/>
@@ -91,7 +94,7 @@
                 android:padding="12dp"
                 android:layout_marginBottom="10dp"
                 android:background="@drawable/option_border"
-                android:textColor="@android:color/darker_gray"
+                android:textColor="@color/black"
                 android:textSize="25sp"
                 android:minHeight="50dp"
                 tools:text="Option 2"/>
@@ -104,7 +107,7 @@
                 android:background="@drawable/option_border"
                 android:padding="12dp"
                 android:layout_marginBottom="10dp"
-                android:textColor="@android:color/darker_gray"
+                android:textColor="@color/black"
                 android:textSize="25sp"
                 android:minHeight="50dp"
                 tools:text="Option 3"/>
@@ -116,7 +119,7 @@
                 android:gravity="center"
                 android:background="@drawable/option_border"
                 android:padding="12dp"
-                android:textColor="@android:color/darker_gray"
+                android:textColor="@color/black"
                 android:textSize="25sp"
                 android:minHeight="50dp"
                 tools:text="Option 4"/>
