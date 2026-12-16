@@ -29,9 +29,11 @@ class QuestionsActivity : AppCompatActivity(), View.OnClickListener {
     private lateinit var textViewOptionThree: TextView
     private lateinit var textViewOptionFour: TextView
     private lateinit var submitButton: Button
-    private val currentPosition = 1
+    private var questionsCounter = 0
+    private var selectedAnswer = 0
+    private lateinit var currentQuestion: Questions
+    private var answered = false
     private lateinit var questionsList: MutableList<Questions>
-    private var selectedOptionPosition = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,6 +54,7 @@ class QuestionsActivity : AppCompatActivity(), View.OnClickListener {
         textViewOptionTwo.setOnClickListener(this)
         textViewOptionThree.setOnClickListener(this)
         textViewOptionFour.setOnClickListener(this)
+        submitButton.setOnClickListener(this)
 
 
         questionsList = Constants.getQuestions()
@@ -68,21 +71,26 @@ class QuestionsActivity : AppCompatActivity(), View.OnClickListener {
     }
 
     private fun setQuestion(){
-        val question = questionsList[currentPosition - 1]
+        resetOption()
+        val question = questionsList[questionsCounter]
         flagImage.setImageResource(question.image)
-        progressBar.progress = currentPosition
-        textViewProgress.text = "$currentPosition/${progressBar.max}"
+        progressBar.progress = questionsCounter
+        textViewProgress.text = "${questionsCounter+1}/${progressBar.max}"
         textViewQuestion.text = question.question
         textViewOptionOne.text = question.optionOne
         textViewOptionTwo.text = question.optionTwo
         textViewOptionThree.text = question.optionThree
         textViewOptionFour.text = question.optionFour
 
-        if(currentPosition == questionsList.size){
-            submitButton.text = "FINISH"
-        }else{
+        if(questionsCounter < questionsList.size){
             submitButton.text = "Submit"
+            currentQuestion = questionsList[questionsCounter]
+        }else{
+            submitButton.text = "Finish"
         }
+
+        questionsCounter++
+        answered = false
     }
 
     private fun resetOption(){
@@ -102,11 +110,66 @@ class QuestionsActivity : AppCompatActivity(), View.OnClickListener {
     private fun selectedOption(textView: TextView, selectedOptionNumber: Int){
         resetOption()
 
-        selectedOptionPosition = selectedOptionNumber
-
+        selectedAnswer = selectedOptionNumber
         textView.setTextColor(Color.parseColor("#363A43"))
         textView.setTypeface(textView.typeface, Typeface.BOLD)
         textView.background = ContextCompat.getDrawable(this, R.drawable.selected_option_border)
+    }
+
+    private fun checkAnswer(){
+        answered = true
+        if(selectedAnswer == currentQuestion.correctAnswer){
+            when(selectedAnswer){
+                1 -> {
+                    textViewOptionOne.background = ContextCompat.getDrawable(this,R.drawable.correct_option)
+                }
+                2 -> {
+                    textViewOptionTwo.background = ContextCompat.getDrawable(this,R.drawable.correct_option)
+                }
+                3 -> {
+                    textViewOptionThree.background = ContextCompat.getDrawable(this,R.drawable.correct_option)
+                }
+                4 -> {
+                    textViewOptionFour.background = ContextCompat.getDrawable(this,R.drawable.correct_option)
+                }
+            }
+        }else{
+            when(selectedAnswer){
+                1 -> {
+                    textViewOptionOne.background = ContextCompat.getDrawable(this,R.drawable.wrong_option)
+                }
+                2 -> {
+                    textViewOptionTwo.background = ContextCompat.getDrawable(this,R.drawable.wrong_option)
+                }
+                3 -> {
+                    textViewOptionThree.background = ContextCompat.getDrawable(this,R.drawable.wrong_option)
+                }
+                4 -> {
+                    textViewOptionFour.background = ContextCompat.getDrawable(this,R.drawable.wrong_option)
+                }
+            }
+        }
+        submitButton.text = "Next"
+        showSolution()
+    }
+
+    private fun showSolution(){
+        selectedAnswer = currentQuestion.correctAnswer
+
+        when(selectedAnswer){
+            1 -> {
+                textViewOptionOne.background = ContextCompat.getDrawable(this,R.drawable.correct_option)
+            }
+            2 -> {
+                textViewOptionTwo.background = ContextCompat.getDrawable(this,R.drawable.correct_option)
+            }
+            3 -> {
+                textViewOptionThree.background = ContextCompat.getDrawable(this,R.drawable.correct_option)
+            }
+            4 -> {
+                textViewOptionFour.background = ContextCompat.getDrawable(this,R.drawable.correct_option)
+            }
+        }
     }
 
     override fun onClick(view: View?) {
@@ -125,6 +188,16 @@ class QuestionsActivity : AppCompatActivity(), View.OnClickListener {
 
             R.id.textOptionFour -> {
                 selectedOption(textViewOptionFour, 4)
+            }
+
+            R.id.button_next -> {
+                if(selectedAnswer == 0 && answered == false) return
+                if(!answered){
+                    checkAnswer()
+                }else{
+                    setQuestion()
+                }
+                selectedAnswer = 0
             }
         }
     }
