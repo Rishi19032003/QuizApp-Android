@@ -28,6 +28,7 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.ResultActivity"
+            android:theme="@style/Theme.QuizApp.NoActionBar"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>

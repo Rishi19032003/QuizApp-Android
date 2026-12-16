@@ -1,5 +1,6 @@
 package com.example.quizapp.ui
 
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
@@ -34,6 +35,8 @@ class QuestionsActivity : AppCompatActivity(), View.OnClickListener {
     private lateinit var currentQuestion: Questions
     private var answered = false
     private lateinit var questionsList: MutableList<Questions>
+    private lateinit var name: String
+    private var score: Int = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,6 +65,10 @@ class QuestionsActivity : AppCompatActivity(), View.OnClickListener {
 
         setQuestion()
 
+        if(intent.hasExtra(Constants.USER_NAME)){
+            name = intent.getStringExtra(Constants.USER_NAME)!!
+        }
+
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -71,22 +78,30 @@ class QuestionsActivity : AppCompatActivity(), View.OnClickListener {
     }
 
     private fun setQuestion(){
-        resetOption()
-        val question = questionsList[questionsCounter]
-        flagImage.setImageResource(question.image)
-        progressBar.progress = questionsCounter
-        textViewProgress.text = "${questionsCounter+1}/${progressBar.max}"
-        textViewQuestion.text = question.question
-        textViewOptionOne.text = question.optionOne
-        textViewOptionTwo.text = question.optionTwo
-        textViewOptionThree.text = question.optionThree
-        textViewOptionFour.text = question.optionFour
-
         if(questionsCounter < questionsList.size){
+            resetOption()
+            val question = questionsList[questionsCounter]
+            flagImage.setImageResource(question.image)
+            progressBar.progress = questionsCounter
+            progressBar.max = questionsList.size
+            textViewProgress.text = "${questionsCounter+1}/${questionsList.size}"
+            textViewQuestion.text = question.question
+            textViewOptionOne.text = question.optionOne
+            textViewOptionTwo.text = question.optionTwo
+            textViewOptionThree.text = question.optionThree
+            textViewOptionFour.text = question.optionFour
             submitButton.text = "Submit"
             currentQuestion = questionsList[questionsCounter]
         }else{
             submitButton.text = "Finish"
+            //Going to the result activity
+            Intent(this@QuestionsActivity, ResultActivity::class.java).also {
+                it.putExtra(Constants.USER_NAME, name)
+                it.putExtra(Constants.SCORE, score)
+                it.putExtra(Constants.TOTAL_QUESTIONS, questionsList.size)
+                startActivity(it)
+                finish()
+            }
         }
 
         questionsCounter++
@@ -119,20 +134,8 @@ class QuestionsActivity : AppCompatActivity(), View.OnClickListener {
     private fun checkAnswer(){
         answered = true
         if(selectedAnswer == currentQuestion.correctAnswer){
-            when(selectedAnswer){
-                1 -> {
-                    textViewOptionOne.background = ContextCompat.getDrawable(this,R.drawable.correct_option)
-                }
-                2 -> {
-                    textViewOptionTwo.background = ContextCompat.getDrawable(this,R.drawable.correct_option)
-                }
-                3 -> {
-                    textViewOptionThree.background = ContextCompat.getDrawable(this,R.drawable.correct_option)
-                }
-                4 -> {
-                    textViewOptionFour.background = ContextCompat.getDrawable(this,R.drawable.correct_option)
-                }
-            }
+            highlightAnswer(selectedAnswer)
+            score++
         }else{
             when(selectedAnswer){
                 1 -> {
@@ -153,10 +156,8 @@ class QuestionsActivity : AppCompatActivity(), View.OnClickListener {
         showSolution()
     }
 
-    private fun showSolution(){
-        selectedAnswer = currentQuestion.correctAnswer
-
-        when(selectedAnswer){
+    private fun highlightAnswer(answer: Int){
+        when(answer){
             1 -> {
                 textViewOptionOne.background = ContextCompat.getDrawable(this,R.drawable.correct_option)
             }
@@ -170,6 +171,12 @@ class QuestionsActivity : AppCompatActivity(), View.OnClickListener {
                 textViewOptionFour.background = ContextCompat.getDrawable(this,R.drawable.correct_option)
             }
         }
+    }
+
+    private fun showSolution(){
+        selectedAnswer = currentQuestion.correctAnswer
+
+        highlightAnswer(selectedAnswer)
     }
 
     override fun onClick(view: View?) {
